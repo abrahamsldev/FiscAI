@@ -1,8 +1,14 @@
+import { RiskMeter } from "@/components/riskmeter";
+import Roadmap, { RoadmapStep } from "@/components/roadmap";
+import GoogleCalendar from "@/components/ui/calendar";
+import { useProgress } from "@/context/ProgressContext";
+
 import { useAuth } from "@/context/AuthContext";
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React from "react";
 import {
+  Pressable,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -14,6 +20,33 @@ import {
 export default function HomeScreen() {
   const router = useRouter();
   const { user } = useAuth();
+  const { state, setActive } = useProgress();
+  const score = 67;
+  const roadmapSteps: RoadmapStep[] = [
+    { key: 'perfil', title: 'Perfil fiscal', subtitle: 'Cuéntanos de tu empresa', status: state.perfil },
+    { key: 'regimen', title: 'Régimen óptimo', subtitle: 'Recomendación', status: state.regimen },
+    { key: 'obligaciones', title: 'Obligaciones', subtitle: 'Configura y cumple', status: state.obligaciones },
+    { key: 'calendario', title: 'Calendario SAT', subtitle: 'Fechas clave', status: state.calendario },
+    { key: 'riesgos', title: 'Riesgo fiscal', subtitle: 'Mitiga y mejora', status: state.riesgos },
+  ];
+
+  const onRoadmapPress = (key: string) => {
+    setActive(key as any);
+    switch (key) {
+      case 'perfil':
+      case 'regimen':
+        router.push('/(drawer)/(tabs)/stackhome/informal');
+        break;
+      case 'obligaciones':
+      case 'riesgos':
+        router.push('/(drawer)/(tabs)/stackhome/riskExplanation');
+        break;
+      case 'calendario':
+      default:
+        // Por ahora mantenemos en Home; el calendario se muestra abajo.
+        break;
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -37,71 +70,44 @@ export default function HomeScreen() {
           </View>
         </View>
 
+        {/* Tarjeta de Roadmap (resumen) */}
+        <View style={styles.card}>
+          <Roadmap
+            steps={roadmapSteps}
+            currentIndex={state.currentIndex}
+            variant="summary"
+            title="Avance de formalización"
+            showPercent
+            onOpenFull={() => router.push('/(drawer)/(tabs)/stackhome/roadmap')}
+          />
+        </View>
+
         {/* Tarjeta de RISK */}
         <View style={styles.card}>
+            <Pressable
+        onPress={() => router.push("/(drawer)/(tabs)/stackhome/riskExplanation")}
+      >
+
           <View style={styles.riskContainer}>
             <View style={styles.riskGauge}>
-              <View style={styles.gaugeCircle}>
-                <View style={styles.gaugeInner}>
-                  <Text style={styles.gaugeTitle}>RISK</Text>
-                  <Text style={styles.gaugeSubtitle}>HACKDMTY.COM - 25/10/2025</Text>
-                </View>
-                <View style={[styles.gaugeArc, styles.gaugeLow]} />
-                <View style={[styles.gaugeArc, styles.gaugeMedium]} />
-                <View style={[styles.gaugeArc, styles.gaugeHigh]} />
-                <View style={styles.gaugeNeedle} />
-              </View>
-              <View style={styles.gaugeLabels}>
-                <Text style={styles.gaugeLabelText}>LOW</Text>
-                <Text style={styles.gaugeLabelText}>MEDIUM</Text>
-                <Text style={styles.gaugeLabelText}>HIGH</Text>
-              </View>
+              <RiskMeter score={score} /> 
             </View>
             <View style={styles.riskInfo}>
-              <Text style={styles.riskLabel}>Puntuaje: <Text style={styles.riskValue}>70</Text></Text>
+              <Text style={styles.riskLabel}>Puntuaje: <Text style={styles.riskValue}>{score}</Text></Text>
               <Text style={styles.riskLabel}>Sugerencia: <Text style={styles.riskSuggestion}>Lorem ipsum dolor sit amet...</Text></Text>
             </View>
           </View>
           <TouchableOpacity style={styles.cardButtonBottom}>
             <Feather name="external-link" size={20} color="#FF0000" />
           </TouchableOpacity>
+          </Pressable>
         </View>
 
         {/* Tarjeta de Próximos Eventos */}
         <View style={styles.card}>
           <View style={styles.eventsContainer}>
-            <View style={styles.calendarPreview}>
-              <View style={styles.calendarHeader}>
-                <Text style={styles.calendarMonth}>JANUARY 2025</Text>
-              </View>
-              <View style={styles.calendarGrid}>
-                {/* Mini calendario simplificado */}
-                <View style={styles.calendarWeek}>
-                  <Text style={styles.calendarDay}>20</Text>
-                  <Text style={styles.calendarDay}>21</Text>
-                  <Text style={styles.calendarDay}>22</Text>
-                  <Text style={styles.calendarDay}>23</Text>
-                  <Text style={styles.calendarDay}>24</Text>
-                  <Text style={[styles.calendarDay, styles.calendarDayHighlight]}>25</Text>
-                  <Text style={styles.calendarDay}>26</Text>
-                </View>
-              </View>
-            </View>
-            <View style={styles.eventsInfo}>
-              <Text style={styles.eventsTitle}>Próximos Eventos</Text>
-              <Text style={styles.eventItem}>
-                <Text style={styles.eventDay}>Lunes 20:</Text> Lorem ipsum
-              </Text>
-              <Text style={styles.eventItem}>
-                <Text style={styles.eventDay}>Martes 22:</Text> Lorem ipsum
-              </Text>
-              <Text style={styles.eventItem}>
-                <Text style={styles.eventDay}>Viernes 25:</Text> Lorem ipsum
-              </Text>
-              <Text style={styles.eventItem}>
-                <Text style={styles.eventDay}>Sábado 26:</Text> Lorem ipsum
-              </Text>
-            </View>
+            
+              <GoogleCalendar/>
           </View>
           <TouchableOpacity style={styles.cardButtonBottom}>
             <Feather name="external-link" size={20} color="#FF0000" />
@@ -178,6 +184,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 40,
+    gap: 16,
   },
   riskGauge: {
     width: 120,
