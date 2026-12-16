@@ -47,3 +47,7 @@ app-example
 # .env
 /.env
 app/(drawer)/(tabs)/stackhome/recomendacion.tsx
+
+# Local editor/MCP config (may contain tokens)
+.vscode/mcp.json
+.vscode.zip
